@@ -71,7 +71,7 @@
       padding: 24px 16px 40px;
     }
 
-    /* 3. Fogos de artifício: z-index: 50, pointer-events: none (sempre na frente dos cards) */
+    /* 3. Fogos de artifício: z-index: 50, pointer-events: none */
     #fireworks-canvas {
       position: fixed;
       inset: 0;
@@ -96,7 +96,7 @@
       display: flex;
     }
 
-    /* ================= ELEMENTOS COMUNS (SEM BLUR) ================= */
+    /* ================= ELEMENTOS COMUNS ================= */
     .pill {
       display: inline-flex;
       align-items: center;
@@ -157,10 +157,14 @@
       border-radius: 9999px;
       border: 1px solid rgba(255, 248, 228, 0.92);
       box-shadow: 0 10px 26px rgba(212, 175, 55, 0.30);
-      transition: transform 0.14s ease;
+      transition: transform 0.14s ease, opacity 0.2s ease;
     }
     .btn-gold:active {
       transform: scale(0.96);
+    }
+    .btn-gold:disabled {
+      opacity: 0.72;
+      cursor: default;
     }
 
     .btn-outline {
@@ -192,7 +196,7 @@
       width: 100%;
     }
 
-    /* ================= TELA 1: ENVELOPE ================= */
+    /* ================= TELA 1: ENVELOPE 3D COM ANIMAÇÃO ================= */
     .intro-kicker {
       font-size: 0.88rem;
       color: var(--rose-soft);
@@ -217,59 +221,173 @@
     }
 
     .envelope-btn {
+      position: relative;
       background: none;
       border: none;
       padding: 0;
-      margin: 28px auto 26px;
+      margin: 46px auto 28px;
       width: 100%;
-      max-width: 312px;
-      height: 198px;
+      max-width: 318px;
+      height: 204px;
       display: block;
-      transition: transform 0.2s ease;
+      perspective: 1100px;
+      transition: transform 0.25s ease;
+      animation: envFloat 4s ease-in-out infinite;
     }
-    .envelope-btn:hover { transform: translateY(-4px); }
-    .envelope-btn:active { transform: scale(0.97); }
+    .envelope-btn:hover { transform: translateY(-5px); }
+    .envelope-btn:active { transform: scale(0.98); }
+    .envelope-btn.is-opening {
+      animation: none;
+      transform: translateY(10px);
+    }
+
+    @keyframes envFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Brilho dourado suave atrás do envelope */
+    .env-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 28px;
+      background: radial-gradient(circle, rgba(243, 213, 141, 0.24) 0%, rgba(212, 175, 55, 0.06) 52%, transparent 74%);
+      pointer-events: none;
+      z-index: 0;
+    }
 
     .env-body {
       position: relative;
       width: 100%;
       height: 100%;
       border-radius: 18px;
-      background: linear-gradient(155deg, #252f59 0%, #131936 100%);
-      border: 1px solid rgba(243, 213, 141, 0.56);
-      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.62);
+      background: linear-gradient(155deg, #27325e 0%, #121834 100%);
+      border: 1.5px solid rgba(243, 213, 141, 0.68);
+      box-shadow:
+        0 24px 52px rgba(0, 0, 0, 0.68),
+        inset 0 0 0 6px rgba(10, 14, 30, 0.35),
+        inset 0 0 0 7px rgba(243, 213, 141, 0.22);
+      z-index: 1;
+    }
+
+    /* Papel pergaminho claro que sobe de dentro ao abrir */
+    .env-letter-sheet {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 12px;
+      bottom: 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%);
+      border: 1px solid rgba(212, 175, 55, 0.72);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 18px;
+      z-index: 2;
+      transform: translateY(0);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, box-shadow 0.5s ease 0.32s;
       overflow: hidden;
     }
+    .env-letter-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(180, 140, 52, 0.35);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .sheet-title {
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #6f4e10;
+      margin: 2px 0 8px;
+      letter-spacing: 0.02em;
+    }
+    .sheet-line {
+      width: 68%;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(140, 102, 28, 0.25);
+      margin: 5px 0;
+    }
+    .sheet-line.short { width: 44%; }
+    .sheet-year {
+      margin-top: auto;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #8c661c;
+    }
+
+    /* Bolso frontal do envelope */
     .env-pocket {
       position: absolute;
       inset: 0;
-      background: linear-gradient(160deg, #1b2245 0%, #0e132b 100%);
+      border-radius: 17px;
+      background:
+        linear-gradient(135deg, rgba(243, 213, 141, 0.10) 0%, transparent 40%),
+        linear-gradient(160deg, #1d254b 0%, #0e132b 100%);
       clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+      z-index: 3;
     }
+    .env-pocket-trim {
+      position: absolute;
+      inset: 0;
+      border-radius: 17px;
+      background: linear-gradient(180deg, rgba(243, 213, 141, 0.36) 0%, rgba(243, 213, 141, 0.05) 58%, transparent 100%);
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 2%, 50% 58%, 0 2%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Aba superior com rotação 3D */
     .env-flap {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 58%;
-      background: linear-gradient(180deg, #323e72 0%, #1d254a 100%);
+      background: linear-gradient(180deg, #354278 0%, #1c2449 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 17px;
+      border-top-right-radius: 17px;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.62s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s ease;
+      z-index: 4;
+      backface-visibility: visible;
     }
+    .env-flap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(243, 213, 141, 0.45) 0%, rgba(243, 213, 141, 0.14) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%, 50% 97%, 97% 1.5%, 3% 1.5%, 50% 97%, 50% 100%);
+      pointer-events: none;
+    }
+
+    /* Selo de cera dourado */
     .wax-seal {
       position: absolute;
       top: 53%;
       left: 50%;
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%) scale(1);
       width: 84px;
       height: 84px;
       border-radius: 9999px;
       background: radial-gradient(circle at 30% 26%, #fff0ca 0%, #d4af37 55%, #8c661c 100%);
-      border: 2px solid rgba(255, 245, 214, 0.92);
+      border: 2px solid rgba(255, 245, 214, 0.94);
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 5;
       animation: sealPulse 2.4s ease-in-out infinite;
+      transition: transform 0.34s ease, opacity 0.28s ease;
     }
     .wax-seal span {
       font-family: "Playfair Display", Georgia, "Times New Roman", serif;
@@ -281,6 +399,30 @@
     @keyframes sealPulse {
       0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(243, 213, 141, 0.45); }
       50% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.58), 0 0 0 13px rgba(243, 213, 141, 0); }
+    }
+
+    /* Estados quando o envelope abre */
+    .envelope-btn.is-opening .wax-seal {
+      animation: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.28);
+    }
+    .envelope-btn.is-opening .env-flap {
+      transform: rotateX(180deg);
+      background: linear-gradient(180deg, #1b2345 0%, #10162f 100%);
+      z-index: 1;
+    }
+    .envelope-btn.is-opening .env-letter-sheet {
+      transform: translateY(-102px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    .open-hint {
+      margin: 14px 0 0;
+      font-size: 0.80rem;
+      color: rgba(243, 213, 141, 0.78);
+      text-align: center;
+      letter-spacing: 0.02em;
     }
 
     /* ================= TELA 2: TRANSIÇÃO (5s) ================= */
@@ -590,15 +732,24 @@
   <!-- Conteúdo principal (z-index: 10) -->
   <main id="app">
 
-    <!-- 1. TELA DO ENVELOPE (antes de 2027 e se ainda não abriu) -->
+    <!-- 1. TELA DO ENVELOPE -->
     <section id="screen-envelope" class="screen">
       <p class="intro-kicker">Para a minha pessoa favorita — Virada de 2026 para 2027</p>
       <h1 class="serif intro-title">Uma carta especial</h1>
       <p class="intro-sub">Para: Milena</p>
 
       <button id="btn-envelope" class="envelope-btn" type="button" aria-label="Abrir carta">
+        <div class="env-glow"></div>
         <div class="env-body">
+          <div class="env-letter-sheet" aria-hidden="true">
+            <div class="sheet-title">Para Milena</div>
+            <div class="sheet-line"></div>
+            <div class="sheet-line"></div>
+            <div class="sheet-line short"></div>
+            <div class="sheet-year">2026 → 2027</div>
+          </div>
           <div class="env-pocket"></div>
+          <div class="env-pocket-trim"></div>
           <div class="env-flap"></div>
           <div class="wax-seal">
             <span>S &amp; M</span>
@@ -609,6 +760,7 @@
       <button id="btn-open-envelope" class="btn-gold w-full" type="button">
         Abrir carta
       </button>
+      <p class="open-hint">Toque no selo ou no botão acima</p>
     </section>
 
     <!-- 2. TELA DE TRANSIÇÃO (5 SEGUNDOS) -->
@@ -662,7 +814,7 @@
       </div>
     </section>
 
-    <!-- 4. TELA DE CONTAGEM REGRESSIVA (antes de 01/01/2027 00:00:00-03:00) -->
+    <!-- 4. TELA DE CONTAGEM REGRESSIVA -->
     <section id="screen-countdown" class="screen">
       <div class="card">
         <div class="corner c-tl"></div>
@@ -713,7 +865,7 @@
       </div>
     </section>
 
-    <!-- 5. TELA ESPECIAL DE VIRADA 2027 (SOMENTE >= 2027-01-01T00:00:00-03:00) -->
+    <!-- 5. TELA ESPECIAL DE VIRADA 2027 -->
     <section id="screen-2027" class="screen">
       <div class="card ny-card">
         <div class="corner c-tl"></div>
@@ -771,8 +923,7 @@
     (function () {
       'use strict';
 
-      /* ================= CONSTANTES DE PRODUÇÃO ================= */
-      var STORAGE_KEY = 'cartaStatus';
+      /* ================= CONSTANTES ================= */
       var TARGET_MS = new Date('2027-01-01T00:00:00-03:00').getTime();
       var SIGNATURE = 'Samuel, amor da sua vida.';
 
@@ -805,23 +956,8 @@
       var countdownTimer = null;
       var fireworksTimer = null;
       var toastTimer = null;
-
-      /* ================= STORAGE PROTEGIDO ================= */
-      function getStatus() {
-        try {
-          return localStorage.getItem(STORAGE_KEY) || '';
-        } catch (err) {
-          return '';
-        }
-      }
-
-      function setStatus(val) {
-        try {
-          localStorage.setItem(STORAGE_KEY, val);
-        } catch (err) {
-          // Ignora indisponibilidade de storage
-        }
-      }
+      var isEnvelopeOpening = false;
+      var envelopeOpenTimer = null;
 
       /* ================= REFERÊNCIAS DOM ================= */
       var allScreens = document.querySelectorAll('.screen');
@@ -859,6 +995,10 @@
         if (transitionTimer) {
           clearTimeout(transitionTimer);
           transitionTimer = null;
+        }
+        if (envelopeOpenTimer) {
+          clearTimeout(envelopeOpenTimer);
+          envelopeOpenTimer = null;
         }
         if (countdownTimer) {
           clearInterval(countdownTimer);
@@ -902,13 +1042,31 @@
         }, 4200);
       }
 
+      /* ================= TELA 1: ANIMAÇÃO DO ENVELOPE ================= */
+      function startEnvelopeAnimation() {
+        if (isEnvelopeOpening) return;
+        if (isReal2027()) {
+          open2027();
+          return;
+        }
+        isEnvelopeOpening = true;
+        btnEnvelope.disabled = true;
+        btnOpenEnvelope.disabled = true;
+        btnOpenEnvelope.textContent = 'Abrindo carta...';
+        btnEnvelope.classList.add('is-opening');
+
+        safeLaunchFirework(0.50, 0.24);
+        envelopeOpenTimer = setTimeout(function () {
+          openTransition();
+        }, 1450);
+      }
+
       /* ================= TELA 2: TRANSIÇÃO (5 SEGUNDOS) ================= */
       function openTransition() {
         if (isReal2027()) {
           open2027();
           return;
         }
-        setStatus('aberta');
         clearAllTimers();
         showScreen('screen-celebration');
 
@@ -985,7 +1143,7 @@
         cdSecs.textContent = pad(secs);
       }
 
-      /* ================= TELA 5: VIRADA 2027 (SOMENTE EM >= 2027) ================= */
+      /* ================= TELA 5: VIRADA 2027 ================= */
       function open2027() {
         clearAllTimers();
         showScreen('screen-2027');
@@ -1014,7 +1172,7 @@
         modalLetter.classList.remove('active');
       }
 
-      /* ================= DOWNLOAD PNG 1080x1920 (EXCLUSIVO EM >= 2027) ================= */
+      /* ================= DOWNLOAD PNG 1080x1920 ================= */
       function wrapParagraph(ctx, text, maxWidth) {
         var paragraphs = text.split('\n');
         var allLines = [];
@@ -1058,7 +1216,6 @@
       }
 
       function downloadLetterPNG() {
-        if (!isReal2027()) return;
         var filename = 'carta-milena-2027.png';
         var successMsg = 'Download iniciado! Confira a pasta Downloads do seu celular.';
 
@@ -1384,8 +1541,8 @@
       }
 
       /* ================= EVENTOS ================= */
-      btnEnvelope.addEventListener('click', openTransition);
-      btnOpenEnvelope.addEventListener('click', openTransition);
+      btnEnvelope.addEventListener('click', startEnvelopeAnimation);
+      btnOpenEnvelope.addEventListener('click', startEnvelopeAnimation);
 
       btnSkipCelebration.addEventListener('click', function () {
         openChapters(0);
@@ -1403,7 +1560,6 @@
           currentChapter++;
           renderChapter();
         } else {
-          setStatus('concluida');
           openCountdown();
         }
       });
@@ -1436,22 +1592,14 @@
         initFireworks();
       });
 
-      /* ================= INICIALIZAÇÃO (100% PRODUÇÃO) ================= */
+      /* ================= INICIALIZAÇÃO ================= */
       window.onload = function () {
         initStars();
         initFireworks();
         if (starsCtx) requestAnimationFrame(renderStars);
 
-        // Única condição para abrir 2027: relógio real >= 2027-01-01T00:00:00-03:00
         if (isReal2027()) {
           open2027();
-          return;
-        }
-
-        // Antes de 2027: se já abriu, vai direto pra contagem regressiva
-        var status = getStatus();
-        if (status === 'aberta' || status === 'concluida') {
-          openCountdown();
         } else {
           showScreen('screen-envelope');
         }
